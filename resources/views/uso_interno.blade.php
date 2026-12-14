@@ -11,14 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ secure_asset('css/site.css') }}">
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QM1ZY2Z84P"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-QM1ZY2Z84P');
-    </script>
-</head>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=G-QM1ZY2Z84P"></script> <script>   window.dataLayer = window.dataLayer || [];   function gtag(){dataLayer.push(arguments);}   gtag('js', new Date()); </script>
 <body>
     <x-navbar />
     <main class="container content-container py-4">

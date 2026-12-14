@@ -14,13 +14,7 @@
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
     <link rel="stylesheet" href="{{ secure_asset('css/site.css') }}">
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QM1ZY2Z84P"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-QM1ZY2Z84P');
-    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=G-QM1ZY2Z84P"></script> <script>   window.dataLayer = window.dataLayer || [];   function gtag(){dataLayer.push(arguments);}   gtag('js', new Date()); </script>
 </head>
 <body>
     <input type="hidden" id="recaptchaResponse">

@@ -59,7 +59,7 @@ Route::get('/bases-de-datos', function () {
     if (file_exists($ruta)) {
         $file = new \SplFileObject($ruta, 'r');
         $file->seek(PHP_INT_MAX);
-        $totalColectas = max(0, $file->key());
+        $totalColectas = max(0, $file->key() -1);
     }
 
     return view('bases_de_datos', compact('totalColectas'));

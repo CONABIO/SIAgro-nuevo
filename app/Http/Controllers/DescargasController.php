@@ -82,6 +82,7 @@ class DescargasController extends Controller
         if ($modulo === 'maices' && $request->input('tipo') === 'metodos') {
             $nombreArchivo = "metodos_maices.csv";
         }
+
         $rutas = [
             app_path("datasets/{$modulo}/{$nombreArchivo}"),
             app_path("datasets/{$modulo}/" . ucfirst($modulo) . ".csv"),
@@ -89,6 +90,7 @@ class DescargasController extends Controller
             base_path("{$modulo}/download/tabla/{$nombreArchivo}"),
             base_path("codigo_siagro_completo/{$modulo}/download/tabla/{$nombreArchivo}")
         ];
+
         $archivoCsv = null;
         foreach ($rutas as $ruta) {
             if (file_exists($ruta)) {
@@ -96,9 +98,11 @@ class DescargasController extends Controller
                 break;
             }
         }
+
         if (!$archivoCsv) {
             dd("Error: No se encontró el archivo {$nombreArchivo}. Revisa que esté dentro de app/datasets/{$modulo}/");
         }
+
         try {
             $ip = $request->ip();
             $hoy = now()->setTimezone('America/Mexico_City')->format('Y-m-d H:i:s');
@@ -114,6 +118,7 @@ class DescargasController extends Controller
             ]);
         } catch (\Exception $e) {
         }
+
         $selectedColumns = [];
         if ($request->has('selectedOptions') && !empty($request->input('selectedOptions'))) {
             $selectedColumns = array_filter(explode(',', $request->input('selectedOptions')));
@@ -130,11 +135,14 @@ class DescargasController extends Controller
                 }
             }
         }
+
         $filtroEstado    = trim((string)$request->input('estado', 'Todos'));
         $filtroMunicipio = trim((string)$request->input('municipio', 'todos'));
         $filtroProyecto  = trim((string)$request->input('proyecto', 'todos'));
         $filtroTaxon     = trim((string)$request->input('taxon_selected', $request->input('razas', 'todos')));
+
         $nombreDescarga = "{$modulo}_" . date('Ymd_His') . ".csv";
+
         return response()->streamDownload(function () use ($archivoCsv, $selectedColumns, $filtroEstado, $filtroMunicipio, $filtroProyecto, $filtroTaxon) {
             $handle = fopen($archivoCsv, 'r');
             $output = fopen('php://output', 'w');
@@ -146,6 +154,7 @@ class DescargasController extends Controller
                 fclose($output);
                 return;
             }
+
             $indicesExportar = [];
             $headersExportar = [];
             if (empty($selectedColumns)) {
@@ -164,11 +173,14 @@ class DescargasController extends Controller
                     }
                 }
             }
+
             fputcsv($output, !empty($headersExportar) ? $headersExportar : $headers);
+
             $idxEstado = false;
             $idxMunicipio = false;
             $idxProyecto = false;
             $idxTaxon = false;
+
             foreach ($headers as $i => $h) {
                 $hLow = strtolower(trim($h));
                 if ($hLow === 'estado') $idxEstado = $i;
@@ -176,29 +188,43 @@ class DescargasController extends Controller
                 if ($hLow === 'proyecto' || $hLow === 'proyecto_id') $idxProyecto = $i;
                 if ($hLow === 'taxon_id' || $hLow === 'taxon' || $hLow === 'raza') $idxTaxon = $i;
             }
+
             $filas = 0;
             while (($row = fgetcsv($handle)) !== false) {
                 $pasa = true;
+
+                // FILTRO DE ESTADO (CORREGIDO: acentos y nombres oficiales largos)
                 if ($filtroEstado !== 'Todos' && $filtroEstado !== 'todos' && $idxEstado !== false) {
-                    if (!isset($row[$idxEstado]) || strcasecmp(trim($row[$idxEstado]), $filtroEstado) !== 0) {
+                    $valFila = $row[$idxEstado] ?? '';
+                    if (!$this->coincideEstado($valFila, $filtroEstado)) {
                         $pasa = false;
                     }
                 }
-                if ($filtroMunicipio !== 'Todos' && $filtroMunicipio !== 'todos' && $idxMunicipio !== false) {
-                    if (!isset($row[$idxMunicipio]) || strcasecmp(trim($row[$idxMunicipio]), $filtroMunicipio) !== 0) {
+
+                // FILTRO DE MUNICIPIO (CORREGIDO: acentos)
+                if ($pasa && $filtroMunicipio !== 'Todos' && $filtroMunicipio !== 'todos' && $idxMunicipio !== false) {
+                    $valMuni = $row[$idxMunicipio] ?? '';
+                    if ($this->normalizarTexto($valMuni) !== $this->normalizarTexto($filtroMunicipio)) {
                         $pasa = false;
                     }
                 }
-                if ($filtroProyecto !== 'Todos' && $filtroProyecto !== 'todos' && $idxProyecto !== false) {
-                    if (!isset($row[$idxProyecto]) || strcasecmp(trim($row[$idxProyecto]), $filtroProyecto) !== 0) {
+
+                // FILTRO DE PROYECTO (CORREGIDO: búsqueda parcial de clave como SG002)
+                if ($pasa && $filtroProyecto !== 'Todos' && $filtroProyecto !== 'todos' && $idxProyecto !== false) {
+                    $valProy = $row[$idxProyecto] ?? '';
+                    if (stripos($valProy, $filtroProyecto) === false) {
                         $pasa = false;
                     }
                 }
-                if ($filtroTaxon !== 'Todos' && $filtroTaxon !== 'todos' && $idxTaxon !== false) {
-                    if (!isset($row[$idxTaxon]) || strcasecmp(trim($row[$idxTaxon]), $filtroTaxon) !== 0) {
+
+                // FILTRO DE TAXON
+                if ($pasa && $filtroTaxon !== 'Todos' && $filtroTaxon !== 'todos' && $idxTaxon !== false) {
+                    $valTaxon = $row[$idxTaxon] ?? '';
+                    if (strcasecmp(trim($valTaxon), $filtroTaxon) !== 0) {
                         $pasa = false;
                     }
                 }
+
                 if ($pasa) {
                     $rowFinal = [];
                     foreach ($indicesExportar as $idx) {
@@ -208,11 +234,53 @@ class DescargasController extends Controller
                     $filas++;
                 }
             }
+
             if ($filas === 0) {
                 fputcsv($output, ['No se encontraron registros para esta búsqueda.']);
             }
+
             fclose($handle);
             fclose($output);
         }, $nombreDescarga, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Limpia acentos, caracteres especiales y convierte a minúsculas
+     */
+    private function normalizarTexto($cadena)
+    {
+        $cadena = mb_strtolower(trim((string)$cadena), 'UTF-8');
+        $originales = ['á', 'é', 'í', 'ó', 'ú', 'ü', 'ñ', 'Á', 'É', 'Í', 'Ó', 'Ú', 'Ü', 'Ñ'];
+        $limpios    = ['a', 'e', 'i', 'o', 'u', 'u', 'n', 'a', 'e', 'i', 'o', 'u', 'u', 'n'];
+        return str_replace($originales, $limpios, $cadena);
+    }
+
+    /**
+     * Compara el estado del CSV con el elegido en el dropdown resolviendo nombres largos
+     */
+    private function coincideEstado($estadoFila, $estadoFiltro)
+    {
+        $fila   = $this->normalizarTexto($estadoFila);
+        $filtro = $this->normalizarTexto($estadoFiltro);
+
+        if ($fila === $filtro) {
+            return true;
+        }
+
+        // Casos particulares de México
+        if ($filtro === 'ciudad de mexico') {
+            return str_contains($fila, 'ciudad de mexico') || str_contains($fila, 'distrito federal') || str_contains($fila, 'cdmx') || $fila === 'df';
+        }
+
+        if ($filtro === 'estado de mexico') {
+            return ($fila === 'mexico' || str_contains($fila, 'estado de mexico') || str_contains($fila, 'edo')) && !str_contains($fila, 'ciudad');
+        }
+
+        if ($filtro === 'baja california') {
+            return str_contains($fila, 'baja california') && !str_contains($fila, 'sur');
+        }
+
+        // Resuelve: Coahuila -> Coahuila de Zaragoza, Veracruz -> Veracruz de Ignacio de la Llave, Michoacán -> Michoacán de Ocampo
+        return str_contains($fila, $filtro);
     }
 }

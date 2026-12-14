@@ -1,14 +1,36 @@
+@php
+    $estados = [];
+    $rutaCsv = public_path('assets/csv/states.csv');
+    if (file_exists($rutaCsv)) {
+        if (($gestor = fopen($rutaCsv, "r")) !== FALSE) {
+            while (($fila = fgetcsv($gestor, 1000, ",")) !== FALSE) {
+                if (isset($fila[3]) && $fila[3] === 'MX') {
+                    $estados[] = $fila[1];
+                }
+            }
+            fclose($gestor);
+            sort($estados);
+        }
+    }
+@endphp
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Descarga: Proyecto Global de Maíces Nativos | SIAgroBD</title>
-    <link rel="icon" type="image/png" sizes="128x128" href="{{ secure_asset('images/siagro-favicon.png') }}">
+    <link rel="icon" type="image/png" sizes="128x128" href="{{asset('images/siagro-favicon.png') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ secure_asset('css/site.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QM1ZY2Z84P"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-QM1ZY2Z84P');
+    </script>
     <style>
         .filter-card-box {
             background: #ffffff;
@@ -92,38 +114,9 @@
                         <label class="form-label small fw-bold">Elige el estado:</label>
                         <select name="estado" id="estado" class="form-select">
                             <option value="Todos" selected>Todos los estados</option>
-                            <option value="Aguascalientes">Aguascalientes</option>
-                            <option value="Baja California">Baja California</option>
-                            <option value="Baja California Sur">Baja California Sur</option>
-                            <option value="Campeche">Campeche</option>
-                            <option value="Chiapas">Chiapas</option>
-                            <option value="Chihuahua">Chihuahua</option>
-                            <option value="Ciudad de México">Ciudad de México</option>
-                            <option value="Coahuila">Coahuila</option>
-                            <option value="Colima">Colima</option>
-                            <option value="Durango">Durango</option>
-                            <option value="Estado de México">Estado de México</option>
-                            <option value="Guanajuato">Guanajuato</option>
-                            <option value="Guerrero">Guerrero</option>
-                            <option value="Hidalgo">Hidalgo</option>
-                            <option value="Jalisco">Jalisco</option>
-                            <option value="Michoacán">Michoacán</option>
-                            <option value="Morelos">Morelos</option>
-                            <option value="Nayarit">Nayarit</option>
-                            <option value="Nuevo León">Nuevo León</option>
-                            <option value="Oaxaca">Oaxaca</option>
-                            <option value="Puebla">Puebla</option>
-                            <option value="Querétaro">Querétaro</option>
-                            <option value="Quintana Roo">Quintana Roo</option>
-                            <option value="San Luis Potosí">San Luis Potosí</option>
-                            <option value="Sinaloa">Sinaloa</option>
-                            <option value="Sonora">Sonora</option>
-                            <option value="Tabasco">Tabasco</option>
-                            <option value="Tamaulipas">Tamaulipas</option>
-                            <option value="Tlaxcala">Tlaxcala</option>
-                            <option value="Veracruz">Veracruz</option>
-                            <option value="Yucatán">Yucatán</option>
-                            <option value="Zacatecas">Zacatecas</option>
+                            @foreach($estados as $est)
+                                <option value="{{ $est }}">{{ $est }}</option>
+                            @endforeach
                         </select>
                     </div>
 

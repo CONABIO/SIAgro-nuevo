@@ -1,3 +1,19 @@
+@php
+    $estados = [];
+    $rutaCsv = public_path('assets/csv/states.csv');
+
+    if (file_exists($rutaCsv)) {
+        if (($gestor = fopen($rutaCsv, "r")) !== FALSE) {
+            while (($fila = fgetcsv($gestor, 1000, ",")) !== FALSE) {
+                if (isset($fila[3]) && $fila[3] === 'MX') {
+                    $estados[] = $fila[1]; // Columna 1 es el nombre del estado
+                }
+            }
+            fclose($gestor);
+            sort($estados);
+        }
+    }
+@endphp
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,6 +25,13 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ secure_asset('css/site.css') }}">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QM1ZY2Z84P"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-QM1ZY2Z84P');
+    </script>
     <style>
         .filter-card-box {
             background: #ffffff;
@@ -78,19 +101,9 @@
                         <label class="form-label small fw-bold">Elige el estado:</label>
                         <select name="estado" id="estado" class="form-select">
                             <option value="Todos" selected>Todos los estados</option>
-                            <option value="Chiapas">Chiapas</option>
-                            <option value="Chihuahua">Chihuahua</option>
-                            <option value="Ciudad de México">Ciudad de México</option>
-                            <option value="Durango">Durango</option>
-                            <option value="Guerrero">Guerrero</option>
-                            <option value="Hidalgo">Hidalgo</option>
-                            <option value="Jalisco">Jalisco</option>
-                            <option value="Michoacán">Michoacán</option>
-                            <option value="Oaxaca">Oaxaca</option>
-                            <option value="Puebla">Puebla</option>
-                            <option value="Querétaro">Querétaro</option>
-                            <option value="Veracruz">Veracruz</option>
-                            <option value="Yucatán">Yucatán</option>
+                            @foreach($estados as $est)
+                                <option value="{{ $est }}">{{ $est }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="col-md-6">

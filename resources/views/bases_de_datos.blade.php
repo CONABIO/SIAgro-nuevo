@@ -13,7 +13,14 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    <link rel="stylesheet" href="{{ secure_asset('css/site.css') }}">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QM1ZY2Z84P"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-QM1ZY2Z84P');
+    </script>
 </head>
 <body>
     <input type="hidden" id="recaptchaResponse">
@@ -286,7 +293,7 @@
             try { countEspecies(); } catch(e) { console.error("Error en countEspecies:", e); }
             try { countGeneros(); } catch(e) { console.error("Error en countGeneros:", e); }
             try { countMaices(); } catch(e) { console.error("Error en countMaices:", e); }
-            try { countReg(); } catch(e) { console.error("Error en countReg:", e); }
+            /* try { countReg(); } catch(e) { console.error("Error en countReg:", e); } */
             try { countAlimentos(); } catch(e) { console.error("Error en countAlimentos:", e); }
             try { countRegiones(); } catch(e) { console.error("Error en countRegiones:", e); }
             try { countConsumidas(); } catch(e) { console.error("Error en countConsumidas:", e); }

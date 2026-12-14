@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ secure_asset('css/site.css') }}">
+    <link rel="stylesheet" href="{{ secure_assset('css/site.css') }}">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-QM1ZY2Z84P"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -1046,84 +1046,135 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const filterPills = document.querySelectorAll('.filter-pill');
-        const cards = document.querySelectorAll('.resource-interactive-card');
-        const searchInput = document.getElementById('liveSearchInput');
-        const accordionItems = document.querySelectorAll('.accordion-item');
-        function clean(str) {
-            return (str || '')
-                .toLowerCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .trim();
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const cards = document.querySelectorAll('.resource-interactive-card');
+    const searchInput = document.getElementById('liveSearchInput');
+    const accordionItems = document.querySelectorAll('.accordion-item');
+    document.querySelectorAll('.topic-badge').forEach(badge => {
+        const match = badge.textContent.trim().match(/^\d+\s+(.+)$/);
+        if (match) {
+            badge.dataset.unit = match[1];
         }
-        function getVariations(query) {
-            const q = clean(query);
-            if (!q) return [];
-            const vars = [q];
+    });
 
-            if (q.length > 3) {
-                if (q.endsWith('s')) {
-                    vars.push(q.slice(0, -1));
-                }
-                if (q.endsWith('es')) {
-                    vars.push(q.slice(0, -2));
-                }
-                if (q.endsWith('ces')) {
-                    vars.push(q.slice(0, -3) + 'z');
+    document.querySelectorAll('.media-group-title').forEach(title => {
+        title.childNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                const match = node.textContent.match(/\((\d+)\s+([^)]+)\)/);
+                if (match) {
+                    title.dataset.countUnit = match[2];
                 }
             }
-            return vars;
-        }
-        function aplicarFiltros() {
-            const activePill = document.querySelector('.filter-pill.active');
-            const currentFilter = activePill ? activePill.getAttribute('data-filter') : 'all';
-            const query = searchInput.value.trim();
-            const queryVars = getVariations(query);
-            const isFiltering = currentFilter !== 'all' || query.length > 0;
-            cards.forEach(card => {
-                const format = card.getAttribute('data-format');
-                const formatMatch = (currentFilter === 'all' || format === currentFilter);
-                let textMatch = true;
-                if (queryVars.length > 0) {
-                    const cardText = clean(card.textContent);
-                    textMatch = queryVars.some(v => cardText.includes(v));
-                }
-
-                if (formatMatch && textMatch) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-            accordionItems.forEach(item => {
-                const collapseEl = item.querySelector('.accordion-collapse');
-                const bsCollapse = bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false });
-                const visibleCards = item.querySelectorAll('.resource-interactive-card:not([style*="display: none"])');
-
-                if (isFiltering) {
-                    if (visibleCards.length > 0) {
-                        item.style.display = '';
-                        bsCollapse.show();
-                    } else {
-                        item.style.display = 'none';
-                    }
-                } else {
-                    item.style.display = '';
-                }
-            });
-        }
-        filterPills.forEach(pill => {
-            pill.addEventListener('click', function(e) {
-                e.preventDefault();
-                filterPills.forEach(p => p.classList.remove('active'));
-                this.classList.add('active');
-                aplicarFiltros(); // Se activa con 1 SOLO CLIC
-            });
         });
-        searchInput.addEventListener('input', function() {
+    });
+
+    function formatearUnidad(cantidad, unidadPlural) {
+        if (cantidad !== 1) return unidadPlural;
+        const singulares = {
+            'recursos': 'recurso',
+            'videos': 'video',
+            'enlaces': 'enlace',
+            'papers': 'paper',
+            'papers y libros': 'paper / libro'
+        };
+        return singulares[unidadPlural] || unidadPlural;
+    }
+
+    function clean(str) {
+        return (str || '')
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .trim();
+    }
+
+    function getVariations(query) {
+        const q = clean(query);
+        if (!q) return [];
+        const vars = [q];
+
+        if (q.length > 3) {
+            if (q.endsWith('s')) vars.push(q.slice(0, -1));
+            if (q.endsWith('es')) vars.push(q.slice(0, -2));
+            if (q.endsWith('ces')) vars.push(q.slice(0, -3) + 'z');
+        }
+        return vars;
+    }
+
+    function contarVisibles(contenedor) {
+        return Array.from(contenedor.querySelectorAll('.resource-interactive-card'))
+            .filter(card => card.style.display !== 'none').length;
+    }
+
+    function aplicarFiltros() {
+        const activePill = document.querySelector('.filter-pill.active');
+        const currentFilter = activePill ? activePill.getAttribute('data-filter') : 'all';
+        const query = searchInput.value.trim();
+        const queryVars = getVariations(query);
+        const isFiltering = currentFilter !== 'all' || query.length > 0;
+        cards.forEach(card => {
+            const format = card.getAttribute('data-format');
+            const formatMatch = (currentFilter === 'all' || format === currentFilter);
+            let textMatch = true;
+
+            if (queryVars.length > 0) {
+                const cardText = clean(card.textContent);
+                textMatch = queryVars.some(v => cardText.includes(v));
+            }
+
+            card.style.display = (formatMatch && textMatch) ? 'flex' : 'none';
+        });
+
+        accordionItems.forEach(item => {
+            const collapseEl = item.querySelector('.accordion-collapse');
+            const bsCollapse = bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false });
+            const visibleCount = contarVisibles(item);
+            const badge = item.querySelector('.topic-badge');
+            if (badge && badge.dataset.unit) {
+                badge.textContent = `${visibleCount} ${formatearUnidad(visibleCount, badge.dataset.unit)}`;
+            }
+            item.querySelectorAll('.media-group-box').forEach(group => {
+                const groupVisibleCount = contarVisibles(group);
+                const title = group.querySelector('.media-group-title');
+
+                if (title && title.dataset.countUnit) {
+                    const unitText = formatearUnidad(groupVisibleCount, title.dataset.countUnit);
+                    title.childNodes.forEach(node => {
+                        if (node.nodeType === Node.TEXT_NODE && /\(\d+\s+[^)]+\)/.test(node.textContent)) {
+                            node.textContent = node.textContent.replace(
+                                /\(\d+\s+[^)]+\)/,
+                                `(${groupVisibleCount} ${unitText})`
+                            );
+                        }
+                    });
+                }
+            });
+            item.querySelectorAll('.accordion-body .row > div').forEach(col => {
+                col.style.display = contarVisibles(col) > 0 ? '' : 'none';
+            });
+            if (isFiltering) {
+                if (visibleCount > 0) {
+                    item.style.display = '';
+                    bsCollapse.show();
+                } else {
+                    item.style.display = 'none';
+                }
+            } else {
+                item.style.display = '';
+            }
+        });
+    }
+
+    filterPills.forEach(pill => {
+        pill.addEventListener('click', function(e) {
+            e.preventDefault();
+            filterPills.forEach(p => p.classList.remove('active'));
+            this.classList.add('active');
             aplicarFiltros();
         });
-    </script>
+    });
+    searchInput.addEventListener('input', aplicarFiltros);
+    aplicarFiltros();
+</script>
 </body>
 </html>
